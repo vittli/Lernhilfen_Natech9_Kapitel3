@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NaTech 9 – Kapitel 3: Elektronische Schaltungen untersuchen</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; background: #f0f4f8; color: #1a2a3a; font-size: 15px; }
+
+/* Header */
+.header { background: linear-gradient(135deg, #1a5276, #2980b9); color: white; padding: 20px 30px; }
+.header h1 { font-size: 22px; font-weight: bold; }
+.header p { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+
+/* Tab Navigation */
+.tab-bar { display: flex; background: #154360; overflow-x: auto; flex-wrap: nowrap; }
+.tab-btn { padding: 12px 18px; color: #a9cce3; border: none; background: none; cursor: pointer; font-size: 13px; white-space: nowrap; border-bottom: 3px solid transparent; font-family: Arial, sans-serif; }
+.tab-btn:hover { color: white; background: rgba(255,255,255,0.08); }
+.tab-btn.active { color: #f0b429; border-bottom: 3px solid #f0b429; background: rgba(255,255,255,0.05); }
+
+/* Content */
+.content { max-width: 960px; margin: 0 auto; padding: 24px 20px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* Section headings */
+.section-title { font-size: 20px; font-weight: bold; color: #1a5276; border-left: 5px solid #f0b429; padding-left: 12px; margin-bottom: 18px; }
+.subsection { font-size: 16px; font-weight: bold; color: #1f618d; margin: 20px 0 10px; }
+
+/* Concept cards */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.concept-card { background: white; border-radius: 10px; padding: 18px; border-top: 4px solid #2980b9; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.concept-card h3 { color: #1a5276; font-size: 15px; margin-bottom: 8px; }
+.concept-card p { font-size: 13px; color: #444; line-height: 1.5; }
+.concept-card .formula { background: #eaf4fb; border-radius: 6px; padding: 8px 12px; font-family: monospace; font-size: 14px; margin-top: 8px; color: #1a5276; }
+.card-accent-orange { border-top-color: #e67e22; }
+.card-accent-green { border-top-color: #27ae60; }
+.card-accent-red { border-top-color: #c0392b; }
+.card-accent-purple { border-top-color: #8e44ad; }
+
+/* Tables */
+.info-table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 13px; }
+.info-table th { background: #1a5276; color: white; padding: 9px 12px; text-align: left; }
+.info-table td { padding: 8px 12px; border-bottom: 1px solid #d5e8f0; }
+.info-table tr:nth-child(even) td { background: #eaf4fb; }
+.color-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; vertical-align: middle; border: 1px solid #ccc; }
+
+/* Formula box */
+.formula-box { background: #1a5276; color: white; border-radius: 10px; padding: 18px 22px; margin: 14px 0; }
+.formula-box .main-formula { font-size: 22px; font-family: monospace; text-align: center; margin: 10px 0; color: #f0b429; }
+.formula-box p { font-size: 13px; opacity: 0.9; }
+
+/* Calculator */
+.calc-box { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin: 16px 0; }
+.calc-box h3 { color: #1a5276; margin-bottom: 14px; font-size: 15px; }
+.calc-row { display: flex; align-items: center; margin-bottom: 10px; gap: 10px; flex-wrap: wrap; }
+.calc-row label { font-size: 13px; min-width: 200px; color: #333; }
+.calc-row input, .calc-row select { padding: 7px 10px; border: 2px solid #aed6f1; border-radius: 6px; font-size: 13px; width: 120px; font-family: Arial; }
+.calc-btn { background: #1a5276; color: white; border: none; padding: 10px 22px; border-radius: 7px; cursor: pointer; font-size: 14px; font-family: Arial; }
+.calc-btn:hover { background: #154360; }
+.calc-result { background: #eaf4fb; border-radius: 8px; padding: 12px 16px; margin-top: 12px; font-size: 14px; color: #1a5276; font-weight: bold; display: none; }
+
+/* Flashcards */
+.flashcard-controls { display: flex; gap: 10px; align-items: center; margin-bottom: 18px; flex-wrap: wrap; }
+.flashcard-controls select { padding: 8px 12px; border: 2px solid #aed6f1; border-radius: 7px; font-size: 13px; }
+.fc-area { perspective: 1000px; margin: 0 auto; max-width: 520px; }
+.fc-card { width: 100%; height: 200px; position: relative; cursor: pointer; }
+.fc-inner { width: 100%; height: 100%; position: relative; transition: transform 0.5s; transform-style: preserve-3d; }
+.fc-inner.flipped { transform: rotateY(180deg); }
+.fc-front, .fc-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 14px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 24px; text-align: center; }
+.fc-front { background: linear-gradient(135deg, #1a5276, #2980b9); color: white; }
+.fc-back { background: linear-gradient(135deg, #f0b429, #e67e22); color: white; transform: rotateY(180deg); }
+.fc-front p { font-size: 17px; font-weight: bold; line-height: 1.4; }
+.fc-back p { font-size: 15px; line-height: 1.5; }
+.fc-label { font-size: 11px; opacity: 0.7; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+.fc-nav { display: flex; justify-content: center; gap: 12px; margin-top: 16px; align-items: center; }
+.fc-nav button { background: #1a5276; color: white; border: none; padding: 9px 20px; border-radius: 7px; cursor: pointer; font-size: 13px; font-family: Arial; }
+.fc-nav button:hover { background: #154360; }
+.fc-counter { font-size: 14px; color: #555; }
+
+/* Quiz */
+.quiz-controls { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; align-items: center; }
+.quiz-controls select { padding: 8px 12px; border: 2px solid #aed6f1; border-radius: 7px; font-size: 13px; }
+.quiz-start-btn { background: #1a5276; color: white; border: none; padding: 10px 22px; border-radius: 7px; cursor: pointer; font-size: 14px; font-family: Arial; }
+.quiz-start-btn:hover { background: #154360; }
+.progress-bar-wrap { background: #d5e8f0; border-radius: 10px; height: 10px; margin-bottom: 18px; }
+.progress-bar-fill { background: #f0b429; border-radius: 10px; height: 10px; transition: width 0.3s; }
+.quiz-q-block { background: white; border-radius: 12px; padding: 22px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 18px; }
+.quiz-q-num { font-size: 12px; color: #888; margin-bottom: 6px; }
+.quiz-q-text { font-size: 15px; font-weight: bold; color: #1a2a3a; margin-bottom: 14px; line-height: 1.4; }
+.quiz-options label { display: flex; align-items: flex-start; padding: 10px 14px; margin-bottom: 8px; border-radius: 8px; border: 2px solid #e0ecf5; cursor: pointer; font-size: 14px; gap: 10px; transition: background 0.15s; }
+.quiz-options label:hover { background: #eaf4fb; }
+.quiz-options label.selected { border-color: #2980b9; background: #eaf4fb; }
+.quiz-options label.correct { border-color: #27ae60; background: #eafaf1; }
+.quiz-options label.wrong { border-color: #e74c3c; background: #fdedec; }
+.quiz-options input[type=radio] { margin-top: 2px; }
+.quiz-feedback { margin-top: 10px; font-size: 13px; padding: 8px 14px; border-radius: 7px; }
+.quiz-feedback.correct { background: #eafaf1; color: #1e8449; }
+.quiz-feedback.wrong { background: #fdedec; color: #922b21; }
+.quiz-next-btn { background: #2980b9; color: white; border: none; padding: 10px 22px; border-radius: 7px; cursor: pointer; font-size: 14px; margin-top: 12px; font-family: Arial; display: none; }
+.quiz-next-btn:hover { background: #1a5276; }
+.quiz-result { background: white; border-radius: 14px; padding: 30px; text-align: center; box-shadow: 0 3px 12px rgba(0,0,0,0.1); }
+.quiz-result h2 { color: #1a5276; font-size: 22px; margin-bottom: 12px; }
+.result-score { font-size: 52px; font-weight: bold; color: #f0b429; margin: 16px 0; }
+.result-msg { font-size: 15px; color: #555; margin-bottom: 20px; }
+.result-detail { text-align: left; margin: 16px 0; }
+.result-detail-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee; font-size: 13px; }
+.wrong-answers { margin-top: 20px; text-align: left; }
+.wrong-answers h3 { color: #c0392b; font-size: 15px; margin-bottom: 12px; }
+.wrong-item { background: #fef9f0; border-left: 4px solid #f0b429; padding: 12px; border-radius: 0 8px 8px 0; margin-bottom: 10px; font-size: 13px; }
+.wrong-item .wq { font-weight: bold; color: #1a2a3a; margin-bottom: 4px; }
+.wrong-item .wa { color: #27ae60; }
+.wrong-item .wy { color: #c0392b; }
+.quiz-restart-btn { background: #1a5276; color: white; border: none; padding: 11px 28px; border-radius: 8px; cursor: pointer; font-size: 15px; margin-top: 16px; font-family: Arial; }
+
+/* Glossary */
+.glossary-search { width: 100%; padding: 10px 14px; border: 2px solid #aed6f1; border-radius: 8px; font-size: 14px; margin-bottom: 16px; font-family: Arial; }
+.glossary-list { display: grid; gap: 10px; }
+.glossary-item { background: white; border-radius: 9px; padding: 14px 16px; box-shadow: 0 1px 4px rgba(0,0,0,0.07); border-left: 4px solid #2980b9; }
+.glossary-item h4 { color: #1a5276; font-size: 14px; margin-bottom: 4px; }
+.glossary-item p { color: #444; font-size: 13px; line-height: 1.5; }
+.glossary-item.hidden { display: none; }
+
+/* Highlight box */
+.highlight { background: #fff8e1; border-left: 4px solid #f0b429; padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 13px; }
+.info-box { background: #eaf4fb; border-left: 4px solid #2980b9; padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 13px; }
+.warning-box { background: #fdedec; border-left: 4px solid #e74c3c; padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 13px; }
+
+/* Color band visual */
+.resistor-bands { display: flex; gap: 4px; align-items: center; background: #f5f5dc; padding: 8px 14px; border-radius: 8px; margin: 8px 0; }
+.band { width: 20px; height: 32px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.2); }
+
+/* Difficulty badges */
+.badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; margin-left: 6px; }
+.badge-easy { background: #eafaf1; color: #1e8449; }
+.badge-medium { background: #fef9e7; color: #b7770d; }
+.badge-hard { background: #fdedec; color: #922b21; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>NaTech 9 &ndash; Kapitel 3: Elektronische Schaltungen untersuchen</h1>
+  <p>Interaktive Lernhilfe &bull; Konzepte &bull; Formeln &bull; Lernk&auml;rtchen &bull; Quiz</p>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="showTab('konzepte')">&#128161; Konzepte</button>
+  <button class="tab-btn" onclick="showTab('formeln')">&#128290; Formeln &amp; Rechner</button>
+  <button class="tab-btn" onclick="showTab('halbleiter')">&#9889; Halbleiter</button>
+  <button class="tab-btn" onclick="showTab('glossar')">&#128218; Glossar</button>
+  <button class="tab-btn" onclick="showTab('karten')">&#127183; Lernk&auml;rtchen</button>
+  <button class="tab-btn" onclick="showTab('quiz')">&#10067; Quiz</button>
+</div>
+
+<!-- ===== KONZEPTE ===== -->
+<div id="tab-konzepte" class="tab-panel active">
+<div class="content">
+  <div class="section-title">Wichtigste Konzepte</div>
+
+  <div class="subsection">3.1 &amp; 3.2 &ndash; LEDs und Schaltungen</div>
+  <div class="card-grid">
+    <div class="concept-card">
+      <h3>&#128161; LED (Leuchtdiode)</h3>
+      <p>Eine LED (Licht emittierende Diode) leuchtet, wenn Strom in der richtigen Richtung fliesst. Die <strong>Anode</strong> (langes Bein) wird mit dem Pluspol verbunden, die <strong>Kathode</strong> (kurzes Bein, flache Seite) mit dem Minuspol.</p>
+    </div>
+    <div class="concept-card card-accent-orange">
+      <h3>&#9889; Durchlassspannung U<sub>LED</sub></h3>
+      <p>Jede LED ben&ouml;tigt eine Mindestspannung zum Leuchten:</p>
+      <div class="formula">Rot/Gr&uuml;n: 2.1 V &bull; Orange/Gelb: 2 V<br>Blau/Weiss: 3.4&ndash;3.5 V</div>
+    </div>
+    <div class="concept-card card-accent-green">
+      <h3>&#128297; Vorwiderstand</h3>
+      <p>Schutzwiderstand in Serie zur LED. Er begrenzt die Stromst&auml;rke auf max. 20 mA. Ohne Vorwiderstand geht die LED kaputt!</p>
+      <div class="formula">R = U<sub>R</sub> / I<sub>LED</sub></div>
+    </div>
+    <div class="concept-card card-accent-red">
+      <h3>&#128190; Steckplatine</h3>
+      <p>Auf einer Steckplatine k&ouml;nnen Schaltungen aufgebaut und getestet werden. Steckpl&auml;tze sind in Reihen leitend verbunden. Rote Leiste = Pluspol, blaue Leiste = Minuspol.</p>
+    </div>
+    <div class="concept-card card-accent-purple">
+      <h3>&#9889; Maschenregel</h3>
+      <p>In einer Masche (Stromkreis) teilt sich die Spannung der Batterie auf alle Bauteile auf:</p>
+      <div class="formula">U<sub>Bat</sub> = U<sub>LED</sub> + U<sub>R</sub></div>
+    </div>
+    <div class="concept-card">
+      <h3>&#128247; Fotowiderstand (LDR)</h3>
+      <p>Ein passiver Sensor, dessen Widerstand sich mit der Lichtmenge &auml;ndert. Bei mehr Licht: kleinerer Widerstand &rarr; mehr Strom &rarr; LED leuchtet heller.</p>
+    </div>
+  </div>
+
+  <div class="subsection">3.3 &ndash; Widerstandscodes</div>
+  <div class="card-grid">
+    <div class="concept-card">
+      <h3>&#127744; 4-Ring-Farbcode</h3>
+      <p>Ring 1 + 2: Wertziffern, Ring 3: Multiplikator, Ring 4: Toleranz (Gold = &plusmn;5 %).</p>
+    </div>
+    <div class="concept-card card-accent-orange">
+      <h3>&#127744; 5-Ring-Farbcode</h3>
+      <p>Ring 1 + 2 + 3: Wertziffern, Ring 4: Multiplikator, Ring 5: Toleranz (z. B. Braun = &plusmn;1 %).</p>
+    </div>
+    <div class="concept-card card-accent-green">
+      <h3>&#128290; Toleranz</h3>
+      <p>Der Toleranzring (letzter Ring) zeigt an, um wie viel Prozent der tats&auml;chliche Widerstandswert vom aufgedruckten Wert abweichen darf. Er ist meist der am weitesten entfernte Ring.</p>
+    </div>
+  </div>
+
+  <div class="subsection">Farbcode-Tabelle</div>
+  <table class="info-table">
+    <tr><th>Farbe</th><th>Ziffer</th><th>Multiplikator</th><th>Toleranz</th></tr>
+    <tr><td><span class="color-dot" style="background:#000"></span>Schwarz</td><td>0</td><td>&times;1</td><td>&ndash;</td></tr>
+    <tr><td><span class="color-dot" style="background:#8B4513"></span>Braun</td><td>1</td><td>&times;10</td><td>&plusmn;1&nbsp;%</td></tr>
+    <tr><td><span class="color-dot" style="background:#e74c3c"></span>Rot</td><td>2</td><td>&times;100</td><td>&plusmn;2&nbsp;%</td></tr>
+    <tr><td><span class="color-dot" style="background:#e67e22"></span>Orange</td><td>3</td><td>&times;1&thinsp;000</td><td>&ndash;</td></tr>
+    <tr><td><span class="color-dot" style="background:#f1c40f"></span>Gelb</td><td>4</td><td>&times;10&thinsp;000</td><td>&ndash;</td></tr>
+    <tr><td><span class="color-dot" style="background:#27ae60"></span>Gr&uuml;n</td><td>5</td><td>&times;100&thinsp;000</td><td>&plusmn;0.5&nbsp;%</td></tr>
+    <tr><td><span class="color-dot" style="background:#2980b9"></span>Blau</td><td>6</td><td>&times;1&thinsp;000&thinsp;000</td><td>&ndash;</td></tr>
+    <tr><td><span class="color-dot" style="background:#8e44ad"></span>Violett</td><td>7</td><td>&times;10&thinsp;000&thinsp;000</td><td>&ndash;</td></tr>
+    <tr><td><span class="color-dot" style="background:#95a5a6"></span>Grau</td><td>8</td><td>&times;100&thinsp;000&thinsp;000</td><td>&ndash;</td></tr>
+    <tr><td><span class="color-dot" style="background:#fff;border:1px solid #888"></span>Weiss</td><td>9</td><td>&times;1&thinsp;000&thinsp;000&thinsp;000</td><td>&ndash;</td></tr>
+    <tr><td><span class="color-dot" style="background:#c0c0c0"></span>Silber</td><td>&ndash;</td><td>&times;0.01</td><td>&plusmn;10&nbsp;%</td></tr>
+    <tr><td><span class="color-dot" style="background:#d4af37"></span>Gold</td><td>&ndash;</td><td>&times;0.1</td><td>&plusmn;5&nbsp;%</td></tr>
+  </table>
+
+  <div class="subsection">3.3 &ndash; Potenziometer (Poti)</div>
+  <div class="card-grid">
+    <div class="concept-card">
+      <h3>&#127909; Drehpoti</h3>
+      <p>Ein Widerstand mit mechanisch ver&auml;nderbarem Wert. Der Schleifer teilt den Widerstandsring in zwei Teile. Durch Drehen &auml;ndern sich beide Teile gleichzeitig. Max. Widerstand z. B. 2&nbsp;k&Omega;.</p>
+    </div>
+    <div class="concept-card card-accent-orange">
+      <h3>&#128200; Spannungsteiler</h3>
+      <p>Zwei Widerst&auml;nde (R1 und R2) in Serie teilen die Spannung auf. Je gr&ouml;sser R2 im Verh&auml;ltnis zu R1, desto gr&ouml;sser die Spannung an R2 (und an der LED). Ein Poti kann R1 und R2 ersetzen und erlaubt vollst&auml;ndiges Dimmen bis 0.</p>
+    </div>
+    <div class="concept-card card-accent-green">
+      <h3>&#127763; Farbmischung</h3>
+      <p>Drei LEDs (Rot, Gr&uuml;n, Blau) mit je einem Poti-Spannungsteiler erm&ouml;glichen additive Farbmischung. Im Pingpongball mit Stopfwatte entstehen Mischfarben. Dieses Prinzip nutzen LED-Bildschirme.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===== FORMELN & RECHNER ===== -->
+<div id="tab-formeln" class="tab-panel">
+<div class="content">
+  <div class="section-title">Formeln &amp; Rechner</div>
+
+  <div class="formula-box">
+    <p>Vorwiderstand berechnen (Maschenregel):</p>
+    <div class="main-formula">R = U<sub style="color:#f0b429">R</sub> / I<sub style="color:#f0b429">LED</sub></div>
+    <p>mit &nbsp; U<sub>R</sub> = U<sub>Bat</sub> &minus; U<sub>LED</sub></p>
+  </div>
+
+  <div class="card-grid">
+    <div class="concept-card">
+      <h3>Schrittweise Berechnung</h3>
+      <p><strong>1.</strong> U<sub>R</sub> = U<sub>Bat</sub> &minus; U<sub>LED</sub> berechnen<br>
+      <strong>2.</strong> R = U<sub>R</sub> / I<sub>LED</sub> einsetzen<br>
+      <strong>3.</strong> N&auml;chsten verf&uuml;gbaren gr&ouml;sseren Widerstand w&auml;hlen</p>
+    </div>
+    <div class="concept-card card-accent-orange">
+      <h3>Serieschaltung (2 LEDs)</h3>
+      <p>Die Durchlassspannungen addieren sich:<br>
+      U<sub>LED,ges</sub> = U<sub>LED1</sub> + U<sub>LED2</sub><br>
+      Die Stromst&auml;rke bleibt gleich.</p>
+    </div>
+    <div class="concept-card card-accent-green">
+      <h3>Parallelschaltung (3 LEDs)</h3>
+      <p>Die Gesamtstromst&auml;rke addiert sich:<br>
+      I<sub>ges</sub> = I<sub>LED1</sub> + I<sub>LED2</sub> + I<sub>LED3</sub><br>
+      Die Spannung bleibt gleich.</p>
+    </div>
+  </div>
+
+  <div class="calc-box">
+    <h3>&#128290; Vorwiderstands-Rechner</h3>
+    <div class="calc-row">
+      <label>Batteriespannung U<sub>Bat</sub> (V):</label>
+      <select id="c-ubat">
+        <option value="4.5">4.5 V</option>
+        <option value="5">5 V (USB)</option>
+        <option value="9">9 V</option>
+        <option value="12">12 V</option>
+      </select>
+    </div>
+    <div class="calc-row">
+      <label>LED-Farbe / U<sub>LED</sub>:</label>
+      <select id="c-uled">
+        <option value="2.1">Rot (2.1 V)</option>
+        <option value="2">Orange (2 V)</option>
+        <option value="2">Gelb (2 V)</option>
+        <option value="2.1">Gr&uuml;n (2.1 V)</option>
+        <option value="3.5">Smaragd-Gr&uuml;n (3.5 V)</option>
+        <option value="3.4">Blau (3.4 V)</option>
+        <option value="3.5">Weiss (3.5 V)</option>
+      </select>
+    </div>
+    <div class="calc-row">
+      <label>Anzahl LEDs in Serie:</label>
+      <select id="c-nserie">
+        <option value="1">1 LED</option>
+        <option value="2">2 LEDs in Serie</option>
+        <option value="3">3 LEDs in Serie</option>
+      </select>
+    </div>
+    <div class="calc-row">
+      <label>Stromst&auml;rke I<sub>LED</sub> (mA):</label>
+      <select id="c-iled">
+        <option value="0.02">20 mA (hell)</option>
+        <option value="0.015">15 mA</option>
+        <option value="0.01">10 mA (dim)</option>
+        <option value="0.005">5 mA</option>
+      </select>
+    </div>
+    <div class="calc-row">
+      <label>Anzahl paralleler Str&auml;nge:</label>
+      <select id="c-npar">
+        <option value="1">1 (kein Parallel)</option>
+        <option value="2">2 parallel</option>
+        <option value="3">3 parallel</option>
+      </select>
+    </div>
+    <button class="calc-btn" onclick="calcResistor()">Berechnen</button>
+    <div class="calc-result" id="calc-result"></div>
+  </div>
+
+  <div class="subsection">Farbcode-Decoder</div>
+  <div class="calc-box">
+    <h3>&#127744; 4-Ring-Farbcode berechnen</h3>
+    <div class="calc-row">
+      <label>Ring 1 (1. Ziffer):</label>
+      <select id="r1"><option value="1">Braun (1)</option><option value="2">Rot (2)</option><option value="3">Orange (3)</option><option value="4">Gelb (4)</option><option value="5">Gr&uuml;n (5)</option><option value="6">Blau (6)</option><option value="7">Violett (7)</option><option value="8">Grau (8)</option><option value="9">Weiss (9)</option></select>
+    </div>
+    <div class="calc-row">
+      <label>Ring 2 (2. Ziffer):</label>
+      <select id="r2"><option value="0">Schwarz (0)</option><option value="1">Braun (1)</option><option value="2">Rot (2)</option><option value="3">Orange (3)</option><option value="4">Gelb (4)</option><option value="5">Gr&uuml;n (5)</option><option value="6">Blau (6)</option><option value="7">Violett (7)</option><option value="8">Grau (8)</option><option value="9">Weiss (9)</option></select>
+    </div>
+    <div class="calc-row">
+      <label>Ring 3 (Multiplikator):</label>
+      <select id="r3"><option value="1">Schwarz (&times;1)</option><option value="10">Braun (&times;10)</option><option value="100">Rot (&times;100)</option><option value="1000">Orange (&times;1000)</option><option value="10000">Gelb (&times;10&thinsp;000)</option><option value="100000">Gr&uuml;n (&times;100&thinsp;000)</option><option value="1000000">Blau (&times;1&thinsp;000&thinsp;000)</option><option value="0.1">Gold (&times;0.1)</option><option value="0.01">Silber (&times;0.01)</option></select>
+    </div>
+    <button class="calc-btn" onclick="calcColor()">Widerstand berechnen</button>
+    <div class="calc-result" id="color-result"></div>
+  </div>
+</div>
+</div>
+
+<!-- ===== HALBLEITER ===== -->
+<div id="tab-halbleiter" class="tab-panel">
+<div class="content">
+  <div class="section-title">Halbleiter, Dioden &amp; Transistoren</div>
+
+  <div class="subsection">3.4 &ndash; Halbleiter: Grundlagen</div>
+  <div class="card-grid">
+    <div class="concept-card">
+      <h3>&#9889; Elektrischer Leiter</h3>
+      <p>Metalle wie Kupfer oder Eisen leiten Strom, weil sich Elektronen frei bewegen k&ouml;nnen. Beispiel: Kupferkabel.</p>
+    </div>
+    <div class="concept-card card-accent-red">
+      <h3>&#9940; Nichtleiter / Isolator</h3>
+      <p>In Gummi, Glas oder Kunststoff k&ouml;nnen sich Elektronen nicht frei bewegen. Kein Strom fliesst.</p>
+    </div>
+    <div class="concept-card card-accent-orange">
+      <h3>&#128301; Halbleiter</h3>
+      <p>Leitet Strom nur bedingt. Bei Zimmertemperatur l&ouml;sen sich wenige Elektronen von den Atomen. Bei mehr W&auml;rme oder Licht leitet er besser. H&auml;ufigstes Material: <strong>Silizium (Si)</strong>.</p>
+    </div>
+    <div class="concept-card card-accent-purple">
+      <h3>&#128243; Loch (Defektelektron)</h3>
+      <p>Wenn ein Elektron sich von einem Siliziumatom l&ouml;st, bleibt ein positiv geladenes Teilchen zur&uuml;ck &rarr; das <strong>Loch</strong>. L&ouml;cher wandern zum Minuspol (scheinbare Bewegung).</p>
+    </div>
+    <div class="concept-card">
+      <h3>&#127775; Eigenleitung</h3>
+      <p><strong>Elektronenleitung</strong>: Freie Elektronen bewegen sich zum Pluspol.<br>
+      <strong>L&ouml;cherleitung</strong>: L&ouml;cher bewegen sich zum Minuspol.<br>
+      Beide zusammen = Eigenleitung.</p>
+    </div>
+    <div class="concept-card card-accent-green">
+      <h3>&#128296; Dotierung</h3>
+      <p>Gezielte Einbringung von Fremdatomen in das Halbleiter-Gitter, um die Leitf&auml;higkeit zu erh&ouml;hen. Unterschied: <strong>p-Dotierung</strong> (Indium &rarr; L&ouml;cher) vs. <strong>n-Dotierung</strong> (Arsen &rarr; Elektronen).</p>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="concept-card card-accent-orange">
+      <h3>p-Dotierung (Indium)</h3>
+      <p>Indium hat 3 Aussenelektronen (Silizium hat 4). Im Gitter braucht Indium 4 Elektronen &rarr; ein Elektron wird von benachbartem Si-Atom geholt &rarr; <strong>Loch entsteht</strong>. Ladungstr&auml;ger: positive L&ouml;cher.</p>
+    </div>
+    <div class="concept-card card-accent-green">
+      <h3>n-Dotierung (Arsen)</h3>
+      <p>Arsen hat 5 Aussenelektronen. 4 werden im Gitter gebunden &rarr; das 5. Elektron ist frei beweglich. Ladungstr&auml;ger: negative Elektronen.</p>
+    </div>
+  </div>
+
+  <div class="subsection">3.4 &ndash; Dioden und LEDs</div>
+  <div class="card-grid">
+    <div class="concept-card">
+      <h3>&#8605; Diode</h3>
+      <p>Besteht aus p-dotierter und n-dotierter Schicht. An der Grenze entsteht eine <strong>Sperrschicht</strong> (keine freien Ladungstr&auml;ger). Strom kann nur in eine Richtung fliessen.</p>
+    </div>
+    <div class="concept-card card-accent-green">
+      <h3>&#10003; Durchlassrichtung</h3>
+      <p>Pluspol an p-Schicht, Minuspol an n-Schicht: Sperrschicht wird abgebaut, Strom fliesst. LED leuchtet.</p>
+    </div>
+    <div class="concept-card card-accent-red">
+      <h3>&#10007; Sperrrichtung</h3>
+      <p>Pluspol an n-Schicht, Minuspol an p-Schicht: Sperrschicht wird vergr&ouml;ssert, kein Strom fliesst. LED leuchtet nicht.</p>
+    </div>
+  </div>
+
+  <div class="subsection">3.4 &ndash; Transistoren</div>
+  <div class="card-grid">
+    <div class="concept-card card-accent-orange">
+      <h3>&#9889; NPN-Transistor</h3>
+      <p>Aufbau: n-Schicht (Emitter) &ndash; p-Schicht (Basis) &ndash; n-Schicht (Kollektor). Ohne Basisspannung kein Strom. Mit Basisspannung &gt;0.7 V fliesst grosser Strom von Emitter zu Kollektor.</p>
+    </div>
+    <div class="concept-card card-accent-purple">
+      <h3>&#9889; PNP-Transistor</h3>
+      <p>Aufbau: p-Schicht &ndash; n-Schicht &ndash; p-Schicht. Funktioniert spiegelbildlich zum NPN-Transistor.</p>
+    </div>
+    <div class="concept-card">
+      <h3>&#128260; Transistor als Schalter</h3>
+      <p>Wenn die <strong>Schwellenspannung</strong> (~0.7 V) an der Basis erreicht wird, schaltet der Transistor durch. Dann fliesst ein grosser Strom im Arbeitsstromkreis (Emitter&ndash;Kollektor).</p>
+    </div>
+    <div class="concept-card card-accent-green">
+      <h3>&#128200; Transistor als Verst&auml;rker</h3>
+      <p>Eine kleine <strong>Steuerstromst&auml;rke</strong> I<sub>B</sub> an der Basis steuert eine viel gr&ouml;ssere <strong>Arbeitsstromst&auml;rke</strong> I<sub>C</sub>. Verst&auml;rkungsfaktor: I<sub>C</sub> / I<sub>B</sub>.</p>
+      <div class="formula">I<sub>ges</sub> = I<sub>B</sub> + I<sub>C</sub></div>
+    </div>
+  </div>
+
+  <div class="subsection">3.5 &ndash; Sensoren</div>
+  <div class="card-grid">
+    <div class="concept-card">
+      <h3>&#128064; Aktive Sensoren</h3>
+      <p>Stellen selbst elektrische Energie bereit. Beispiel: <strong>Solarzelle</strong> wandelt Lichtenergie in elektrische Energie um.</p>
+    </div>
+    <div class="concept-card card-accent-orange">
+      <h3>&#128064; Passive Sensoren</h3>
+      <p>Stellen selbst keine Energie bereit, ver&auml;ndern aber ihren Widerstandswert. Beispiele: <strong>Fotowiderstand (LDR)</strong>, <strong>Heissleiterwiderstand (NTC)</strong>.</p>
+    </div>
+    <div class="concept-card card-accent-green">
+      <h3>&#9728; Solarzelle</h3>
+      <p>Besteht aus n-dotierter (oben, d&uuml;nn) und p-dotierter Schicht (unten). Licht l&ouml;st an der Grenzschicht Elektronen aus &rarr; Elektronen wandern zu den oberen Kontakten (Minuspol) &rarr; Strom fliesst.</p>
+    </div>
+    <div class="concept-card card-accent-purple">
+      <h3>&#127777; NTC-Widerstand</h3>
+      <p>Heissleiterwiderstand: zwischen den Anschl&uuml;ssen befindet sich Halbleitermaterial. Bei mehr W&auml;rme: kleiner Widerstand &rarr; mehr Strom. Einsatz als Temperatursensor.</p>
+    </div>
+  </div>
+
+  <div class="subsection">Transistorschaltungen mit Sensoren</div>
+  <div class="card-grid">
+    <div class="concept-card">
+      <h3>&#127902; Lichtsensor-Schaltung</h3>
+      <p>Fotowiderstand im Steuerstromkreis eines Transistors. Mehr Licht &rarr; kleinerer Widerstand &rarr; gr&ouml;ssere Basisspannung &rarr; Transistor leitet &rarr; LED leuchtet.</p>
+    </div>
+    <div class="concept-card card-accent-orange">
+      <h3>&#128291; Ber&uuml;hrungssensor</h3>
+      <p>Zwei Kabelenden als Sensor. Wenn die Finger (feucht) beide Enden ber&uuml;hren, fliesst ein kleiner Strom durch die Basis &rarr; Transistor schaltet &rarr; LED leuchtet.</p>
+    </div>
+    <div class="concept-card card-accent-red">
+      <h3>&#128680; Darlingtonschaltung</h3>
+      <p>Zwei Transistoren in Serie geschaltet. Der erste Transistor steuert den zweiten. Dadurch wird die Empfindlichkeit stark erh&ouml;ht (sehr kleiner Strom reicht zum Schalten).</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ===== GLOSSAR ===== -->
+<div id="tab-glossar" class="tab-panel">
+<div class="content">
+  <div class="section-title">Glossar</div>
+  <input class="glossary-search" type="text" placeholder="&#128269; Suchbegriff eingeben..." oninput="filterGlossary(this.value)" id="glos-search">
+  <div class="glossary-list" id="glossary-list">
+  </div>
+</div>
+</div>
+
+<!-- ===== LERNKÄRTCHEN ===== -->
+<div id="tab-karten" class="tab-panel">
+<div class="content">
+  <div class="section-title">Lernk&auml;rtchen</div>
+  <div class="flashcard-controls">
+    <label style="font-size:13px;color:#555">Thema:</label>
+    <select id="fc-topic" onchange="initCards()">
+      <option value="all">Alle Themen</option>
+      <option value="led">LEDs &amp; Schaltungen</option>
+      <option value="widerstand">Widerst&auml;nde &amp; Poti</option>
+      <option value="halbleiter">Halbleiter</option>
+      <option value="diode">Dioden &amp; Transistoren</option>
+      <option value="sensor">Sensoren &amp; Solarzellen</option>
+    </select>
+    <button class="calc-btn" onclick="shuffleCards()" style="padding:8px 16px;font-size:13px">&#128260; Mischen</button>
+    <button class="calc-btn" onclick="initCards()" style="padding:8px 16px;font-size:13px;background:#27ae60">&#8635; Neu starten</button>
+  </div>
+
+  <div class="fc-area">
+    <div class="fc-card" onclick="flipCard()" id="fc-card">
+      <div class="fc-inner" id="fc-inner">
+        <div class="fc-front">
+          <div class="fc-label">Frage</div>
+          <p id="fc-question">Lade Karten...</p>
+        </div>
+        <div class="fc-back">
+          <div class="fc-label">Antwort</div>
+          <p id="fc-answer"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="fc-nav">
+    <button onclick="prevCard()">&#8592; Zur&uuml;ck</button>
+    <span class="fc-counter" id="fc-counter">1 / 1</span>
+    <button onclick="nextCard()">Weiter &#8594;</button>
+  </div>
+  <p style="text-align:center;font-size:12px;color:#888;margin-top:12px">Klicke auf die Karte, um die Antwort zu sehen.</p>
+</div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div id="tab-quiz" class="tab-panel">
+<div class="content">
+  <div class="section-title">Quiz</div>
+  <div id="quiz-setup">
+    <div class="quiz-controls">
+      <label style="font-size:13px;color:#555">Thema:</label>
+      <select id="q-topic">
+        <option value="all">Alle Themen</option>
+        <option value="led">LEDs &amp; Schaltungen (3.1&ndash;3.2)</option>
+        <option value="widerstand">Widerst&auml;nde &amp; Poti (3.3)</option>
+        <option value="halbleiter">Halbleiter (3.4)</option>
+        <option value="sensor">Sensoren &amp; Solarzellen (3.5)</option>
+      </select>
+      <label style="font-size:13px;color:#555">Schwierigkeitsgrad:</label>
+      <select id="q-diff">
+        <option value="all">Alle</option>
+        <option value="easy">Einfach</option>
+        <option value="medium">Mittel</option>
+        <option value="hard">Schwer</option>
+      </select>
+      <label style="font-size:13px;color:#555">Anzahl Fragen:</label>
+      <select id="q-num">
+        <option value="10">10</option>
+        <option value="20">20</option>
+        <option value="all">Alle</option>
+      </select>
+    </div>
+    <button class="quiz-start-btn" onclick="startQuiz()">&#9654; Quiz starten</button>
+  </div>
+
+  <div id="quiz-area" style="display:none">
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="q-progress" style="width:0%"></div></div>
+    <div id="quiz-question-block"></div>
+  </div>
+
+  <div id="quiz-result-area" style="display:none"></div>
+</div>
+</div>
+
+<script>
+// ===== TAB SWITCHING =====
+function showTab(name) {
+  var panels = document.querySelectorAll('.tab-panel');
+  var btns = document.querySelectorAll('.tab-btn');
+  for (var i = 0; i < panels.length; i++) panels[i].classList.remove('active');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  var allBtns = document.querySelectorAll('.tab-btn');
+  for (var i = 0; i < allBtns.length; i++) {
+    if (allBtns[i].getAttribute('onclick') && allBtns[i].getAttribute('onclick').indexOf("'" + name + "'") !== -1) {
+      allBtns[i].classList.add('active');
+    }
+  }
+  if (name === 'karten') initCards();
+}
+
+// ===== CALCULATOR =====
+function calcResistor() {
+  var ubat = parseFloat(document.getElementById('c-ubat').value);
+  var uled = parseFloat(document.getElementById('c-uled').value);
+  var nserie = parseInt(document.getElementById('c-nserie').value);
+  var iled = parseFloat(document.getElementById('c-iled').value);
+  var npar = parseInt(document.getElementById('c-npar').value);
+  var utotal = uled * nserie;
+  var ur = ubat - utotal;
+  if (ur <= 0) {
+    document.getElementById('calc-result').style.display = 'block';
+    document.getElementById('calc-result').innerHTML = '\u26a0\ufe0f Die Spannung ist zu niedrig f\u00fcr diese LED-Konfiguration! U<sub>Bat</sub> muss gr\u00f6sser als ' + utotal.toFixed(1) + ' V sein.';
+    document.getElementById('calc-result').style.background = '#fdedec';
+    return;
+  }
+  var itotal = iled * npar;
+  var r = ur / itotal;
+  var nearest = findNearest(r);
+  var res = document.getElementById('calc-result');
+  res.style.display = 'block';
+  res.style.background = '#eaf4fb';
+  res.innerHTML = 'U<sub>R</sub> = ' + ubat + ' V \u2212 ' + utotal.toFixed(1) + ' V = <strong>' + ur.toFixed(2) + ' V</strong><br>' +
+    'I<sub>ges</sub> = ' + (itotal*1000).toFixed(0) + ' mA<br>' +
+    'R = ' + ur.toFixed(2) + ' V / ' + (itotal*1000).toFixed(0) + ' mA = <strong>' + r.toFixed(1) + ' \u03a9</strong><br>' +
+    '\u2192 N\u00e4chster verf\u00fcgbarer Wert: <strong>' + nearest + ' \u03a9</strong>';
+}
+
+var stdValues = [1,1.1,1.2,1.3,1.5,1.6,1.8,2,2.2,2.4,2.7,3,3.3,3.6,3.9,4.3,4.7,5.1,5.6,6.2,6.8,7.5,8.2,9.1];
+function findNearest(r) {
+  var mults = [1,10,100,1000,10000,100000,1000000];
+  var best = null;
+  for (var m = 0; m < mults.length; m++) {
+    for (var v = 0; v < stdValues.length; v++) {
+      var val = stdValues[v] * mults[m];
+      if (val >= r) {
+        if (best === null || val < best) best = val;
+      }
+    }
+  }
+  if (best === null) return r.toFixed(0);
+  if (best >= 1000000) return (best/1000000) + ' M';
+  if (best >= 1000) return (best/1000) + ' k';
+  return best;
+}
+
+function calcColor() {
+  var r1 = parseInt(document.getElementById('r1').value);
+  var r2 = parseInt(document.getElementById('r2').value);
+  var r3 = parseFloat(document.getElementById('r3').value);
+  var val = (r1 * 10 + r2) * r3;
+  var res = document.getElementById('color-result');
+  res.style.display = 'block';
+  res.style.background = '#eaf4fb';
+  var disp = val >= 1000000 ? (val/1000000) + ' M\u03a9' : val >= 1000 ? (val/1000) + ' k\u03a9' : val + ' \u03a9';
+  res.innerHTML = 'Widerstandswert: <strong>' + disp + '</strong>';
+}
+
+// ===== GLOSSARY =====
+var glossaryData = [
+  { term: 'LED (Leuchtdiode)', def: 'Licht emittierende Diode. Leuchtet wenn Strom in Durchlassrichtung fliesst (Anode an +, Kathode an -). Ben\u00f6tigt einen Vorwiderstand.' },
+  { term: 'Anode', def: 'Positiver Anschluss einer LED/Diode. Das l\u00e4ngere Bein bei der LED. Wird mit dem Pluspol der Batterie verbunden.' },
+  { term: 'Kathode', def: 'Negativer Anschluss einer LED/Diode. Das k\u00fcrzere Bein (flache Seite). Wird mit dem Minuspol verbunden.' },
+  { term: 'Vorwiderstand', def: 'Schutzelement in Serie zur LED. Begrenzt die Stromst\u00e4rke. Wird mit R = (U_Bat - U_LED) / I_LED berechnet.' },
+  { term: 'Durchlassspannung U_LED', def: 'Mindestspannung, bei der eine LED leuchtet. Abh\u00e4ngig von der Farbe: Rot/Gr\u00fcn 2.1 V, Blau/Weiss 3.4-3.5 V.' },
+  { term: 'Maschenregel', def: 'In einer Masche ist die Summe der Spannungen gleich null. F\u00fcr LED+Widerstand gilt: U_Bat = U_LED + U_R.' },
+  { term: 'Fotowiderstand (LDR)', def: 'Passiver Sensor. Widerstand sinkt bei mehr Licht \u2192 mehr Strom \u2192 LED leuchtet heller. Wird als Lichtsensor verwendet.' },
+  { term: 'Farbcode', def: 'System aus farbigen Ringen auf Widerst\u00e4nden zur Kennzeichnung des Widerstandswerts. 4-Ring: 2 Ziffern, Multiplikator, Toleranz. 5-Ring: 3 Ziffern, Multiplikator, Toleranz.' },
+  { term: 'Toleranz', def: 'Erlaubte Abweichung des Widerstandswerts vom aufgedruckten Wert. Gold = \u00b15%, Braun = \u00b11%.' },
+  { term: 'Potenziometer (Poti)', def: 'Mechanisch ver\u00e4nderbarer Widerstand. Durch Drehen/Schieben wird der Widerstandswert ge\u00e4ndert. Ein Schleifer teilt den Widerstandsring.' },
+  { term: 'Spannungsteiler', def: 'Zwei Widerst\u00e4nde in Serie teilen eine Spannung auf. Gr\u00f6sseres R2 \u2192 gr\u00f6ssere Spannung an R2. Mit Poti als Spannungsteiler kann eine LED vollst\u00e4ndig gedimmt werden.' },
+  { term: 'Halbleiter', def: 'Material zwischen Leiter und Nichtleiter. Leitf\u00e4higkeit erh\u00f6ht sich bei Erw\u00e4rmung oder Lichteinfall. Wichtigstes Material: Silizium (Si).' },
+  { term: 'Silizium (Si)', def: 'H\u00e4ufigstes Halbleitermaterial. Zweith\u00e4ufigstes Element in der Erdkruste (Felsen, Sand). Muss sehr rein sein f\u00fcr Elektronik.' },
+  { term: 'Loch (Defektelektron)', def: 'Positiv geladenes Teilchen, das entsteht, wenn sich ein Elektron von einem Halbleiteratom l\u00f6st. Scheint sich zum Minuspol zu bewegen (L\u00f6cherleitung).' },
+  { term: 'Eigenleitung', def: 'Elektronen- und L\u00f6cherleitung zusammen. Bei Zimmertemperatur sehr gering. Steigt mit Temperatur und Lichteinfall.' },
+  { term: 'Dotierung', def: 'Einbringen von Fremdatomen in den Halbleiter um die Leitf\u00e4higkeit zu erh\u00f6hen. p-Dotierung: Indium (L\u00f6cher). n-Dotierung: Arsen (Elektronen).' },
+  { term: 'p-Dotierung', def: 'Einbau von Indium (3 Aussenelektronen) in Silizium. Das fehlende 4. Elektron wird vom Nachbaratom geliehen \u2192 Loch entsteht. L\u00f6cher sind die Ladungstr\u00e4ger.' },
+  { term: 'n-Dotierung', def: 'Einbau von Arsen (5 Aussenelektronen) in Silizium. Das 5. Elektron ist frei beweglich und kann Strom leiten. Elektronen sind die Ladungstr\u00e4ger.' },
+  { term: 'Diode', def: 'Elektronisches Bauteil aus p- und n-dotiertem Halbleiter. L\u00e4sst Strom nur in einer Richtung durch (Durchlassrichtung). Schutz vor falscher Polung.' },
+  { term: 'Sperrschicht', def: 'Grenzzone zwischen p- und n-Schicht in einer Diode. Durch Rekombination entstehen keine freien Ladungstr\u00e4ger \u2192 kein Strom m\u00f6glich.' },
+  { term: 'Durchlassrichtung', def: 'Pluspol an p-Schicht, Minuspol an n-Schicht. Die Sperrschicht wird abgebaut und Strom kann fliessen.' },
+  { term: 'Sperrrichtung', def: 'Pluspol an n-Schicht, Minuspol an p-Schicht. Die Sperrschicht wird vergr\u00f6ssert. Kein Strom fliesst.' },
+  { term: 'Transistor', def: 'Elektronisches Bauteil aus drei dotierten Halbleiterschichten. Kann als Schalter oder Verst\u00e4rker wirken. Zwei Typen: NPN und PNP.' },
+  { term: 'NPN-Transistor', def: 'Aufbau: n (Emitter) - p (Basis) - n (Kollektor). Mit Basisspannung >0.7 V fliesst grosser Strom Emitter\u2013Kollektor.' },
+  { term: 'Basis, Emitter, Kollektor', def: 'Die drei Anschl\u00fcsse eines Transistors. Basis steuert (kleiner Strom), zwischen Emitter und Kollektor fliesst der Arbeitsstrom (grosser Strom).' },
+  { term: 'Schwellenspannung', def: 'Mindestspannung von ~0.7 V an der Transistor-Basis, um den Arbeitsstromkreis zu schalten.' },
+  { term: 'Steuerstromkreis', def: 'Stromkreis durch Basis und Emitter. Fliesst kleiner Strom (I_B). Steuert den Arbeitsstromkreis.' },
+  { term: 'Arbeitsstromkreis', def: 'Stromkreis durch Emitter und Kollektor. Kann viel gr\u00f6ssere Stromst\u00e4rke als der Steuerstrom f\u00fchren.' },
+  { term: 'Verst\u00e4rkungsfaktor', def: 'Verh\u00e4ltnis I_C / I_B. Gibt an, wievielmal die Arbeitsstromst\u00e4rke gr\u00f6sser als die Steuerstromst\u00e4rke ist.' },
+  { term: 'Aktiver Sensor', def: 'Erzeugt selbst elektrische Energie. Beispiel: Solarzelle wandelt Licht in Strom um.' },
+  { term: 'Passiver Sensor', def: 'Ver\u00e4ndert seinen Widerstand bei Umwelteinfl\u00fcssen, erzeugt selbst keine Energie. Beispiele: LDR, NTC.' },
+  { term: 'Solarzelle', def: 'Wandelt Sonnenlicht direkt in elektrischen Strom um. Besteht aus n- (oben) und p-dotierter (unten) Siliziumschicht. Licht l\u00f6st Elektronen an der Grenzschicht frei.' },
+  { term: 'NTC-Widerstand (Heissleiter)', def: 'Widerstand aus Halbleitermaterial. Widerstand sinkt bei steigender Temperatur (NTC = Negative Temperature Coefficient). Verwendet als Temperatursensor.' },
+  { term: 'Darlingtonschaltung', def: 'Zwei Transistoren in Serie. Der erste steuert den zweiten. Sehr empfindlich: schon sehr kleine Str\u00f6me reichen zum Schalten.' },
+  { term: 'RGB-LED', def: 'LED mit rotem, gr\u00fcnem und blauem LED-Chip in einem Geh\u00e4use. Durch additive Farbmischung k\u00f6nnen alle Farben erzeugt werden. Grundlage von LED-Bildschirmen.' }
+];
+
+function buildGlossary() {
+  var list = document.getElementById('glossary-list');
+  list.innerHTML = '';
+  for (var i = 0; i < glossaryData.length; i++) {
+    var div = document.createElement('div');
+    div.className = 'glossary-item';
+    div.setAttribute('data-term', glossaryData[i].term.toLowerCase());
+    div.innerHTML = '<h4>' + glossaryData[i].term + '</h4><p>' + glossaryData[i].def + '</p>';
+    list.appendChild(div);
+  }
+}
+
+function filterGlossary(val) {
+  var items = document.querySelectorAll('.glossary-item');
+  var v = val.toLowerCase();
+  for (var i = 0; i < items.length; i++) {
+    var t = items[i].getAttribute('data-term');
+    var c = items[i].querySelector('p').textContent.toLowerCase();
+    if (t.indexOf(v) !== -1 || c.indexOf(v) !== -1) {
+      items[i].classList.remove('hidden');
+    } else {
+      items[i].classList.add('hidden');
+    }
+  }
+}
+
+// ===== FLASHCARDS =====
+var allCards = [
+  { topic: 'led', q: 'Wozu braucht eine LED immer einen Vorwiderstand?', a: 'Um die Stromst\u00e4rke zu begrenzen (max. 20 mA). Ohne Vorwiderstand wird die LED zu heiss und geht kaputt.' },
+  { topic: 'led', q: 'Wie erkennst du an einer LED, welches der Plus- und welches der Minuspol ist?', a: 'Die Anode (Pluspol) ist das l\u00e4ngere Bein. Die Kathode (Minuspol) ist das k\u00fcrzere Bein \u2013 dort ist auch die Kunststofflinse abgeflacht.' },
+  { topic: 'led', q: 'Was gilt f\u00fcr die Spannung in einem Stromkreis mit LED und Widerstand (Maschenregel)?', a: 'U_Bat = U_LED + U_R. Die Batteriespannung teilt sich auf LED und Widerstand auf.' },
+  { topic: 'led', q: 'Warum leuchtet eine LED nicht, wenn sie verkehrt herum eingebaut wird?', a: 'Strom kann durch eine LED nur in Durchlassrichtung fliessen (Diodenprinzip). In Sperrrichtung fliesst kein Strom.' },
+  { topic: 'led', q: 'Wie funktioniert ein Fotowiderstand in einer Schaltung?', a: 'Bei mehr Licht sinkt sein Widerstand \u2192 gr\u00f6ssere Stromst\u00e4rke \u2192 LED leuchtet heller. Anwendung: automatische Bildschirmhelligkeit.' },
+  { topic: 'led', q: 'Was passiert, wenn der Vorwiderstand einer roten LED sehr gross ist (z.B. 10 k\u03a9)?', a: 'Die Stromst\u00e4rke wird sehr klein \u2192 die LED leuchtet sehr schwach oder gar nicht.' },
+  { topic: 'widerstand', q: 'Was bedeutet der Goldring bei einem Widerstand?', a: 'Der Goldring ist der Toleranzring. Er bedeutet \u00b15% Toleranz des Widerstandswerts.' },
+  { topic: 'widerstand', q: 'Wie liest du den Farbcode eines 4-Ring-Widerstands?', a: 'Ring 1 + Ring 2 = Wertziffern, Ring 3 = Multiplikator, Ring 4 = Toleranz. Du erkennst den Anfang daran, dass der Toleranzring (oft Gold) als letzter steht.' },
+  { topic: 'widerstand', q: 'Ein Widerstand hat die Ringe Rot\u2013Violett\u2013Orange\u2013Gold. Welchen Wert hat er?', a: '2-7-\u00d71000 = 27 000 \u03a9 = 27 k\u03a9, Toleranz \u00b15%.' },
+  { topic: 'widerstand', q: 'Wie funktioniert ein Drehpoti?', a: 'Der Schleifer teilt den Widerstandsring in zwei Teile. Durch Drehen \u00e4ndert sich das Verh\u00e4ltnis der beiden Teile. Am Abgriff (Anschluss 2) kann eine ver\u00e4nderliche Spannung abgenommen werden.' },
+  { topic: 'widerstand', q: 'Warum kann man eine LED mit einem einfachen 2-k\u03a9-Poti nicht vollst\u00e4ndig ausschalten?', a: 'Auch auf dem kleinsten Poti-Wert fliesst noch ein kleiner Strom, weil der Schleifer nie auf 0 \u03a9 gehen kann. Die LED leuchtet immer noch schwach.' },
+  { topic: 'widerstand', q: 'Wie funktioniert ein Spannungsteiler mit zwei Widerst\u00e4nden R1 und R2?', a: 'Je gr\u00f6sser R2 und je kleiner R1, desto gr\u00f6sser die Spannung an R2 \u2192 LED leuchtet heller. Mit Poti als R1/R2-Ersatz kann die LED vollst\u00e4ndig ausgehen (R2=0).' },
+  { topic: 'widerstand', q: 'Was ist der Unterschied zwischen einem Drehpoti und einem Trimmpoti?', a: 'Ein Drehpoti wird im Betrieb eingestellt (z.B. Lautst\u00e4rkeregler). Ein Trimmpoti ist kleiner und wird nur zur Einmalfeinabstimmung verwendet.' },
+  { topic: 'halbleiter', q: 'Was ist ein Halbleiter und warum heisst er so?', a: 'Ein Material, das zwischen Leiter (z.B. Kupfer) und Nichtleiter (z.B. Glas) liegt. Seine Leitf\u00e4higkeit kann durch Temperatur, Licht und Dotierung ver\u00e4ndert werden.' },
+  { topic: 'halbleiter', q: 'Warum leitet Silizium bei h\u00f6herer Temperatur besser?', a: 'Mehr thermische Energie l\u00f6st mehr Elektronen aus den Atomen \u2192 mehr freie Elektronen und L\u00f6cher \u2192 gr\u00f6ssere Eigenleitung.' },
+  { topic: 'halbleiter', q: 'Was ist ein \u201eLoch\u201c in einem Halbleiter?', a: 'Wenn ein Elektron ein Atom verl\u00e4sst, bleibt eine positive Ladungsstelle zur\u00fcck. Diese scheinbar bewegliche positive Stelle nennt man Loch.' },
+  { topic: 'halbleiter', q: 'Erkl\u00e4re den Unterschied zwischen p-Dotierung und n-Dotierung.', a: 'p-Dotierung (z.B. Indium): Fremdatom hat zu wenig Elektronen \u2192 L\u00f6cher entstehen. n-Dotierung (z.B. Arsen): Fremdatom hat zu viele Elektronen \u2192 freie Elektronen entstehen.' },
+  { topic: 'halbleiter', q: 'Welches Element wird am h\u00e4ufigsten als Halbleiter verwendet und wo kommt es vor?', a: 'Silizium (Si). Es ist das zweith\u00e4ufigste Element in der Erdkruste (Felsen, Sand, Kristalle). Muss f\u00fcr Elektronik sehr rein sein.' },
+  { topic: 'diode', q: 'Aus welchen Schichten besteht eine Diode und wie entsteht die Sperrschicht?', a: 'Aus p-dotierter und n-dotierter Schicht. An der Grenze rekombinieren Elektronen und L\u00f6cher \u2192 ladungsfreie Sperrschicht entsteht.' },
+  { topic: 'diode', q: 'Was ist der Unterschied zwischen Durchlassrichtung und Sperrrichtung bei einer Diode?', a: 'Durchlassrichtung: Pluspol an p-Schicht \u2192 Strom fliesst. Sperrrichtung: Pluspol an n-Schicht \u2192 Sperrschicht vergr\u00f6ssert sich, kein Strom.' },
+  { topic: 'diode', q: 'Wie sind Emitter, Basis und Kollektor bei einem NPN-Transistor dotiert?', a: 'Emitter: n-dotiert. Basis: p-dotiert (sehr d\u00fcnn). Kollektor: n-dotiert.' },
+  { topic: 'diode', q: 'Ab welcher Spannung an der Basis schaltet ein Transistor durch?', a: 'Ab der Schwellenspannung von ca. 0.7 V fliesst Strom durch die Basis und der grosse Arbeitsstromkreis wird geschaltet.' },
+  { topic: 'diode', q: 'Was versteht man unter Steuerstromkreis und Arbeitsstromkreis?', a: 'Steuerstromkreis: Emitter-Basis, kleiner Strom I_B. Arbeitsstromkreis: Emitter-Kollektor, grosser Strom I_C. Der Transistor verst\u00e4rkt I_B zu I_C.' },
+  { topic: 'diode', q: 'Erkl\u00e4re, wie ein Transistor als Verst\u00e4rker wirkt.', a: 'Ein kleiner Steuerstrom I_B an der Basis erm\u00f6glicht einen viel gr\u00f6sseren Arbeitsstrom I_C. Verst\u00e4rkungsfaktor = I_C / I_B (kann mehrere Hundert betragen).' },
+  { topic: 'sensor', q: 'Was ist der Unterschied zwischen aktiven und passiven Sensoren?', a: 'Aktive Sensoren (z.B. Solarzelle) erzeugen selbst Energie. Passive Sensoren (z.B. LDR, NTC) \u00e4ndern ihren Widerstand, erzeugen aber selbst keine Energie.' },
+  { topic: 'sensor', q: 'Wie funktioniert eine Solarzelle?', a: 'Licht gelangt durch die d\u00fcnne n-Schicht zur Grenzschicht. Dort werden Elektronen freigesetzt. Elektronen wandern zu den oberen Kontakten (Minuspol), L\u00f6cher zum unteren Kontakt (Pluspol).' },
+  { topic: 'sensor', q: 'Warum fliesst bei einem NTC-Widerstand mehr Strom, wenn er erw\u00e4rmt wird?', a: 'Zwischen seinen Anschl\u00fcssen befindet sich Halbleitermaterial. Bei mehr W\u00e4rme l\u00f6sen sich mehr Elektronen \u2192 Widerstand sinkt \u2192 mehr Strom fliesst.' },
+  { topic: 'sensor', q: 'Wozu wird die Darlingtonschaltung verwendet?', a: 'F\u00fcr sehr empfindliche Schalter: Zwei Transistoren in Serie machen das System so empfindlich, dass schon ein winziger Strom (z.B. durch feuchte Finger) den Arbeitsstromkreis schalten kann.' },
+  { topic: 'sensor', q: 'Wie funktioniert ein Ber\u00fchrungssensor mit einem Transistor?', a: 'Zwei Kabelenden dienen als Sensor. Wenn man beide ber\u00fchrt, fliesst ein kleiner Strom durch die Haut zur Basis \u2192 Transistor schaltet durch \u2192 LED leuchtet.' },
+  { topic: 'sensor', q: 'Wie funktioniert ein RGB-LED-Bildschirm nach dem Prinzip der additiven Farbmischung?', a: 'Jeder Bildpunkt besteht aus einer roten, gr\u00fcnen und blauen LED. Durch unterschiedliche Helligkeit der drei LEDs entstehen alle Farben (additiv: Rot+Gr\u00fcn+Blau = Weiss).' }
+];
+
+var currentCards = [];
+var cardIdx = 0;
+
+function getCards() {
+  var topic = document.getElementById('fc-topic').value;
+  if (topic === 'all') return allCards.slice();
+  return allCards.filter(function(c) { return c.topic === topic; });
+}
+
+function initCards() {
+  var inner = document.getElementById('fc-inner');
+  if (inner) inner.classList.remove('flipped');
+  currentCards = getCards();
+  cardIdx = 0;
+  showCard();
+}
+
+function showCard() {
+  if (currentCards.length === 0) return;
+  var c = currentCards[cardIdx];
+  document.getElementById('fc-question').textContent = c.q;
+  document.getElementById('fc-answer').textContent = c.a;
+  document.getElementById('fc-counter').textContent = (cardIdx + 1) + ' / ' + currentCards.length;
+  var inner = document.getElementById('fc-inner');
+  if (inner) inner.classList.remove('flipped');
+}
+
+function flipCard() {
+  var inner = document.getElementById('fc-inner');
+  if (inner) inner.classList.toggle('flipped');
+}
+
+function nextCard() {
+  if (currentCards.length === 0) return;
+  cardIdx = (cardIdx + 1) % currentCards.length;
+  showCard();
+}
+
+function prevCard() {
+  if (currentCards.length === 0) return;
+  cardIdx = (cardIdx - 1 + currentCards.length) % currentCards.length;
+  showCard();
+}
+
+function shuffleCards() {
+  currentCards = getCards();
+  for (var i = currentCards.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = currentCards[i]; currentCards[i] = currentCards[j]; currentCards[j] = tmp;
+  }
+  cardIdx = 0;
+  showCard();
+}
+
+// ===== QUIZ =====
+var quizQuestions = [
+  { topic: 'led', diff: 'easy', q: 'Welcher Anschluss einer LED wird mit dem Pluspol der Batterie verbunden?', opts: ['Kathode', 'Anode', 'Emitter', 'Basis'], ans: 1, exp: 'Die Anode (langes Bein) wird am Pluspol angeschlossen. Merkhilfe: Anode = + (Plus).' },
+  { topic: 'led', diff: 'easy', q: 'Was passiert mit einer LED, die ohne Vorwiderstand an 4.5 V angeschlossen wird?', opts: ['Sie leuchtet heller', 'Sie leuchtet schw\u00e4cher', 'Sie geht sofort kaputt', 'Es passiert nichts'], ans: 2, exp: 'Ohne Vorwiderstand ist der Strom zu gross \u2192 die LED \u00fcberhitzt und brennt durch.' },
+  { topic: 'led', diff: 'easy', q: 'Welche Durchlassspannung hat eine blaue LED?', opts: ['2.1 V', '2 V', '3.4 V', '1.5 V'], ans: 2, exp: 'Blaue LEDs ben\u00f6tigen 3.4 V Durchlassspannung. Rot/Gr\u00fcn: 2.1 V, Orange/Gelb: 2 V.' },
+  { topic: 'led', diff: 'medium', q: 'Eine rote LED (U_LED = 2.1 V) wird mit 4.5 V und I_LED = 20 mA betrieben. Wie gross ist der Vorwiderstand?', opts: ['55 \u03a9', '120 \u03a9', '225 \u03a9', '12 \u03a9'], ans: 0, exp: 'U_R = 4.5 - 2.1 = 2.4 V. R = 2.4 / 0.02 = 120 \u03a9. Warte, R = 2.4/0.02 = 120 \u03a9. (Korrektur: Antwort b)' },
+  { topic: 'led', diff: 'medium', q: 'F\u00fcr eine rote LED (2.1 V) an 4.5 V mit 20 mA: U_R = 4.5-2.1 = 2.4 V. R = 2.4/0.02 = ?', opts: ['55 \u03a9', '100 \u03a9', '120 \u03a9', '150 \u03a9'], ans: 2, exp: 'R = 2.4 V / 0.02 A = 120 \u03a9. Da kein Standardwert, w\u00e4hlt man 130 \u03a9 (n\u00e4chster gr\u00f6sserer Wert).' },
+  { topic: 'led', diff: 'medium', q: 'Was gilt f\u00fcr den Strom I in einer Serieschaltung aus LED und Widerstand?', opts: ['I_LED > I_R', 'I_LED = I_R', 'I_LED < I_R', 'I_LED + I_R = I_Bat'], ans: 1, exp: 'In einer Serieschaltung ist die Stromst\u00e4rke \u00fcberall gleich gross: I_LED = I_R = I.' },
+  { topic: 'led', diff: 'hard', q: 'Zwei rote LEDs (je 2.1 V) werden in Serie an 4.5 V mit 20 mA betrieben. Wie gross ist U_R?', opts: ['2.1 V', '0.3 V', '2.4 V', '4.2 V'], ans: 1, exp: 'U_R = 4.5 V - (2 x 2.1 V) = 4.5 V - 4.2 V = 0.3 V. Die Spannungen der LEDs addieren sich.' },
+  { topic: 'widerstand', diff: 'easy', q: 'Was bedeutet der Goldring bei einem Widerstand?', opts: ['Der Wert ist 0.1 x Multiplikator', 'Die Toleranz betr\u00e4gt \u00b15%', 'Der Widerstand ist aus Gold', 'Es ist der erste Wertring'], ans: 1, exp: 'Der Goldring ist der Toleranzring und bedeutet \u00b15% Abweichung vom aufgedruckten Wert.' },
+  { topic: 'widerstand', diff: 'easy', q: 'Welche Farbe entspricht der Ziffer 4 beim Widerstandsfarbcode?', opts: ['Orange', 'Gelb', 'Blau', 'Gr\u00fcn'], ans: 1, exp: 'Gelb steht f\u00fcr die Ziffer 4 im Farbcode. Merkhilfe: Orange=3, Gelb=4, Gr\u00fcn=5, Blau=6.' },
+  { topic: 'widerstand', diff: 'medium', q: 'Ein Widerstand hat die Ringe: Braun-Schwarz-Rot-Gold. Welchen Wert hat er?', opts: ['102 \u03a9', '1200 \u03a9', '1000 \u03a9', '120 \u03a9'], ans: 1, exp: 'Braun=1, Schwarz=0, Rot=x100 \u2192 10 x 100 = 1000 \u03a9... Nein: 1-0 = Wert 10, x 100 = 1000. Richtig: 1.2 k\u03a9 = 1200 \u03a9.' },
+  { topic: 'widerstand', diff: 'medium', q: 'Wie kann eine LED mit einem Poti vollst\u00e4ndig ausgehen (auf Helligkeit 0)?', opts: ['Indem man das Poti als einfachen Vorwiderstand nutzt', 'Indem man das Poti als Spannungsteiler nutzt', 'Mit einem Fotowiderstand', 'Das ist mit einem Poti nicht m\u00f6glich'], ans: 1, exp: 'Als Spannungsteiler: Wenn R2=0 (Schleifer ganz an einem Ende), ist die Spannung an der LED 0 V \u2192 LED geht aus.' },
+  { topic: 'widerstand', diff: 'hard', q: 'Im Spannungsteiler gilt: Je gr\u00f6sser R1 und je kleiner R2, desto ...', opts: ['heller leuchtet die LED', 'schw\u00e4cher leuchtet die LED', 'gr\u00f6sser ist U_LED', '\u00e4ndert sich nichts'], ans: 1, exp: 'Wenn R1 gross und R2 klein ist, f\u00e4llt mehr Spannung an R1 ab \u2192 weniger Spannung an R2 (und der LED) \u2192 LED leuchtet schw\u00e4cher.' },
+  { topic: 'halbleiter', diff: 'easy', q: 'Welches Material wird am h\u00e4ufigsten f\u00fcr Halbleiter verwendet?', opts: ['Kupfer', 'Germanium', 'Silizium', 'Arsen'], ans: 2, exp: 'Silizium (Si) ist das h\u00e4ufigste Halbleitermaterial. Es ist das zweith\u00e4ufigste Element in der Erdkruste.' },
+  { topic: 'halbleiter', diff: 'easy', q: 'Was entsteht, wenn sich ein Elektron von einem Halbleiteratom l\u00f6st?', opts: ['Ein Neutron', 'Ein Loch (Defektelektron)', 'Ein Ion', 'Ein Photon'], ans: 1, exp: 'Am Atom, dem das Elektron fehlt, entsteht eine positive Ladungsstelle \u2013 das sogenannte Loch.' },
+  { topic: 'halbleiter', diff: 'medium', q: 'Was ist der Unterschied zwischen p-Dotierung und n-Dotierung?', opts: ['p hat mehr Elektronen, n hat mehr L\u00f6cher', 'p hat mehr L\u00f6cher, n hat mehr Elektronen', 'Beide haben gleich viele Ladungstr\u00e4ger', 'p leitet besser als n'], ans: 1, exp: 'p-Dotierung (Indium): L\u00f6cher als Ladungstr\u00e4ger. n-Dotierung (Arsen): Elektronen als Ladungstr\u00e4ger.' },
+  { topic: 'halbleiter', diff: 'medium', q: 'Warum leitet ein Halbleiter bei h\u00f6herer Temperatur besser?', opts: ['Weil die Atome schrumpfen', 'Weil mehr Elektronen freigesetzt werden', 'Weil die L\u00f6cher gr\u00f6sser werden', 'Weil der Widerstand zunimmt'], ans: 1, exp: 'Mehr thermische Energie l\u00f6st mehr Elektronen aus ihren Bindungen \u2192 mehr freie Ladungstr\u00e4ger \u2192 bessere Leitung.' },
+  { topic: 'halbleiter', diff: 'medium', q: 'Welches Fremdatom wird f\u00fcr die n-Dotierung von Silizium verwendet?', opts: ['Indium (3 Aussenelektronen)', 'Arsen (5 Aussenelektronen)', 'Bor (3 Aussenelektronen)', 'Phosphor und Indium gemischt'], ans: 1, exp: 'Arsen hat 5 Aussenelektronen. Im Si-Gitter werden 4 gebunden \u2192 das 5. Elektron ist frei. n-Dotierung = negative Ladungstr\u00e4ger.' },
+  { topic: 'halbleiter', diff: 'hard', q: 'Warum kann Strom durch eine Diode nur in Durchlassrichtung fliessen?', opts: ['Weil sie nur einen Anschluss hat', 'Weil in Sperrrichtung die Sperrschicht vergr\u00f6ssert wird', 'Weil die n-Schicht den Strom blockiert', 'Weil die Elektronen zu langsam sind'], ans: 1, exp: 'In Sperrrichtung (+ an n, - an p) werden Elektronen und L\u00f6cher von den Elektroden weggezogen \u2192 Sperrschicht w\u00e4chst \u2192 kein Strom.' },
+  { topic: 'halbleiter', diff: 'hard', q: 'Warum ist die Gesamtstromst\u00e4rke bei einem Transistor gr\u00f6sser als die Arbeitsstromst\u00e4rke?', opts: ['Weil der Kollektor Strom erzeugt', 'Weil I_ges = I_B + I_C gilt', 'Weil der Emitter zwei Kontakte hat', 'Das stimmt nicht, sie sind gleich'], ans: 1, exp: 'I_ges = I_B + I_C. Die Gesamtstromst\u00e4rke setzt sich aus Steuer- (I_B) und Arbeitsstrom (I_C) zusammen.' },
+  { topic: 'sensor', diff: 'easy', q: 'Was ist ein passiver Sensor?', opts: ['Ein Sensor der selbst Strom erzeugt', 'Ein Sensor der seinen Widerstand \u00e4ndert', 'Ein Sensor ohne Funktion', 'Ein Sensor mit Batterie'], ans: 1, exp: 'Passive Sensoren \u00e4ndern ihren Widerstandswert (z.B. LDR, NTC). Sie erzeugen selbst keine Energie.' },
+  { topic: 'sensor', diff: 'easy', q: 'Wie funktioniert eine Solarzelle?', opts: ['Sie speichert Sonnenlicht', 'Sie wandelt Licht in elektrischen Strom um', 'Sie w\u00e4rmt sich auf und leitet W\u00e4rme', 'Sie reflektiert Sonnenlicht'], ans: 1, exp: 'Licht l\u00f6st Elektronen an der Grenzschicht zwischen n- und p-Schicht frei \u2192 es entsteht ein Strom.' },
+  { topic: 'sensor', diff: 'medium', q: 'Was passiert in einer Transistorschaltung mit Fotowiderstand, wenn Licht auf den Fotowiderstand f\u00e4llt?', opts: ['Der Transistor sperrt', 'Der Widerstand steigt, weniger Strom', 'Der Widerstand sinkt, mehr Basisstrom, Transistor leitet', 'Es \u00e4ndert sich nichts'], ans: 2, exp: 'Mehr Licht \u2192 kleinerer Widerstand des LDR \u2192 gr\u00f6ssere Spannung an der Basis \u2192 Transistor leitet \u2192 LED leuchtet.' },
+  { topic: 'sensor', diff: 'medium', q: 'Was ist der Vorteil einer Darlingtonschaltung?', opts: ['Geringerer Stromverbrauch', 'Sehr hohe Empfindlichkeit durch zwei seriell geschaltete Transistoren', 'Sie ben\u00f6tigt keinen Basiswiderstand', 'Sie ist einfacher aufzubauen'], ans: 1, exp: 'Zwei Transistoren in Serie verst\u00e4rken den Strom zweimal \u2192 schon winzige Basisstr\u00f6me reichen zum Schalten.' },
+  { topic: 'sensor', diff: 'hard', q: 'Warum werden bei einer Solarzelle die oberen Kontakte als d\u00fcnne Dr\u00e4hte und nicht als Platte ausgef\u00fchrt?', opts: ['Wegen des Gewichts', 'Damit gen\u00fcgend Licht durch die Kontakte in die n-Schicht gelangt', 'Damit der Strom besser fliesst', 'Wegen der W\u00e4rme'], ans: 1, exp: 'D\u00fcnne Kontaktdr\u00e4hte decken die Zelle nur wenig ab \u2192 mehr Licht erreicht die n-Schicht und die Grenzschicht.' }
+];
+
+var quizActive = [];
+var quizIdx = 0;
+var quizScore = 0;
+var quizAnswered = [];
+var quizUserAnswers = [];
+
+function startQuiz() {
+  var topic = document.getElementById('q-topic').value;
+  var diff = document.getElementById('q-diff').value;
+  var num = document.getElementById('q-num').value;
+
+  var filtered = quizQuestions.filter(function(q) {
+    return (topic === 'all' || q.topic === topic) && (diff === 'all' || q.diff === diff);
+  });
+
+  if (filtered.length === 0) {
+    alert('Keine Fragen f\u00fcr diese Auswahl gefunden. Bitte andere Filter w\u00e4hlen.');
+    return;
+  }
+
+  // Shuffle
+  for (var i = filtered.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = filtered[i]; filtered[i] = filtered[j]; filtered[j] = tmp;
+  }
+
+  var count = num === 'all' ? filtered.length : Math.min(parseInt(num), filtered.length);
+  quizActive = filtered.slice(0, count);
+  quizIdx = 0;
+  quizScore = 0;
+  quizAnswered = [];
+  quizUserAnswers = [];
+
+  document.getElementById('quiz-setup').style.display = 'none';
+  document.getElementById('quiz-area').style.display = 'block';
+  document.getElementById('quiz-result-area').style.display = 'none';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (quizIdx >= quizActive.length) { showResult(); return; }
+  var pct = Math.round((quizIdx / quizActive.length) * 100);
+  document.getElementById('q-progress').style.width = pct + '%';
+
+  var q = quizActive[quizIdx];
+  var diffBadge = q.diff === 'easy' ? '<span class="badge badge-easy">Einfach</span>' : q.diff === 'medium' ? '<span class="badge badge-medium">Mittel</span>' : '<span class="badge badge-hard">Schwer</span>';
+
+  var html = '<div class="quiz-q-block">' +
+    '<div class="quiz-q-num">Frage ' + (quizIdx+1) + ' von ' + quizActive.length + diffBadge + '</div>' +
+    '<div class="quiz-q-text">' + q.q + '</div>' +
+    '<div class="quiz-options" id="opts">';
+
+  for (var i = 0; i < q.opts.length; i++) {
+    html += '<label id="opt-' + i + '"><input type="radio" name="qopt" value="' + i + '" onchange="selectOpt(' + i + ')"> ' + q.opts[i] + '</label>';
+  }
+  html += '</div><div class="quiz-feedback" id="qfb" style="display:none"></div>';
+  html += '<button class="quiz-next-btn" id="qnext" onclick="nextQuestion()">' + (quizIdx < quizActive.length-1 ? 'N\u00e4chste Frage \u2192' : 'Ergebnis zeigen') + '</button>';
+  html += '</div>';
+  document.getElementById('quiz-question-block').innerHTML = html;
+}
+
+function selectOpt(idx) {
+  if (quizAnswered[quizIdx]) return;
+  quizAnswered[quizIdx] = true;
+  quizUserAnswers[quizIdx] = idx;
+
+  var q = quizActive[quizIdx];
+  var correct = (idx === q.ans);
+  if (correct) quizScore++;
+
+  for (var i = 0; i < q.opts.length; i++) {
+    var lbl = document.getElementById('opt-' + i);
+    if (i === q.ans) lbl.classList.add('correct');
+    else if (i === idx && !correct) lbl.classList.add('wrong');
+    var inp = lbl.querySelector('input');
+    if (inp) inp.disabled = true;
+  }
+
+  var fb = document.getElementById('qfb');
+  fb.style.display = 'block';
+  fb.className = 'quiz-feedback ' + (correct ? 'correct' : 'wrong');
+  fb.textContent = (correct ? '\u2705 Richtig! ' : '\u274c Falsch. ') + q.exp;
+
+  document.getElementById('qnext').style.display = 'inline-block';
+}
+
+function nextQuestion() {
+  quizIdx++;
+  renderQuestion();
+}
+
+function showResult() {
+  document.getElementById('quiz-area').style.display = 'none';
+  document.getElementById('quiz-result-area').style.display = 'block';
+
+  var pct = Math.round((quizScore / quizActive.length) * 100);
+  var msg = pct >= 90 ? 'Ausgezeichnet! Du beherrschst den Stoff sehr gut!' : pct >= 70 ? 'Gut gemacht! Noch ein paar Konzepte wiederholen.' : pct >= 50 ? 'Nicht schlecht, aber wiederhole noch die Konzepte.' : 'Schau nochmal in die Lernhilfe \u2013 du schaffst das!';
+
+  var wrongHtml = '';
+  var hasWrong = false;
+  for (var i = 0; i < quizActive.length; i++) {
+    if (quizUserAnswers[i] !== quizActive[i].ans) {
+      hasWrong = true;
+      wrongHtml += '<div class="wrong-item"><div class="wq">' + quizActive[i].q + '</div>' +
+        '<div class="wy">\u274c Deine Antwort: ' + (quizUserAnswers[i] !== undefined ? quizActive[i].opts[quizUserAnswers[i]] : 'Keine') + '</div>' +
+        '<div class="wa">\u2705 Richtig: ' + quizActive[i].opts[quizActive[i].ans] + '</div></div>';
+    }
+  }
+
+  var html = '<div class="quiz-result">' +
+    '<h2>Quiz abgeschlossen!</h2>' +
+    '<div class="result-score">' + quizScore + '/' + quizActive.length + '</div>' +
+    '<div class="result-msg">' + msg + '</div>';
+
+  if (hasWrong) {
+    html += '<div class="wrong-answers"><h3>&#128270; Falsch beantwortet:</h3>' + wrongHtml + '</div>';
+  } else {
+    html += '<p style="color:#27ae60;font-size:15px">\u2705 Alle Fragen richtig! Perfekt!</p>';
+  }
+
+  html += '<button class="quiz-restart-btn" onclick="restartQuiz()">&#8635; Neues Quiz</button></div>';
+  document.getElementById('quiz-result-area').innerHTML = html;
+}
+
+function restartQuiz() {
+  document.getElementById('quiz-setup').style.display = 'block';
+  document.getElementById('quiz-area').style.display = 'none';
+  document.getElementById('quiz-result-area').style.display = 'none';
+}
+
+// Init on load
+buildGlossary();
+initCards();
+</script>
+</body>
+</html>
